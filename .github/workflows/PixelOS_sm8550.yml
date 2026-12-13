@@ -19,7 +19,7 @@ jobs:
     - name: Clone Kernel and Dependencies
       run: |
         sudo apt-get update && sudo apt-get install -y bc bison build-essential curl flex libssl-dev lz4 python3 unzip zip zstd
-        mkdir -p toolchain/clang && curl -sL "https://github.com" | tar -xz -C toolchain/clang
+        git clone --depth=1 https://github.com toolchain/clang
         git clone https://github.com/OnePlus12R-development/android_kernel_oneplus_sm8550.git --depth=1 kernel/oneplus/sm8550
         git clone https://github.com/OnePlus12R-development/android_kernel_oneplus_sm8550-modules.git --depth=1 kernel/oneplus/sm8550-modules
         git clone https://github.com --depth=1 kernel/oneplus/sm8550-devicetrees
