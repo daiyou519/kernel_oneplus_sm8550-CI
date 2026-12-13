@@ -48,7 +48,8 @@ jobs:
         make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 gki_defconfig vendor/kalama_GKI.config vendor/oplus/kalama.config || make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 gki_defconfig vendor/kalama_GKI.config
         ./scripts/config --file out/.config -d LTO_CLANG_FULL -e LTO_CLANG_THIN -d DEBUG_INFO_BTF -d DEBUG_INFO_BTF_MODULES -e QCOM_SMEM -e QCOM_SMEM_STATE -d OPLUS_FEATURE_SENSOR -d OPLUS_FEATURE_SENSOR_DEVINFO
         make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 olddefconfig
-         make -j$(nproc) O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 Image
+        sed -i '/oplus_sensor_devinfo/d' drivers/soc/oplus/sensor/Makefile
+        make -j$(nproc) O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 Image
         cp out/arch/arm64/boot/Image ${GITHUB_WORKSPACE}/AnyKernel3/
         (cd ${GITHUB_WORKSPACE}/AnyKernel3 && zip -r9 ${GITHUB_WORKSPACE}/ksu.zip * -x .git README.md)
 
@@ -61,6 +62,7 @@ jobs:
         make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 gki_defconfig vendor/kalama_GKI.config vendor/oplus/kalama.config || make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 gki_defconfig vendor/kalama_GKI.config
         ./scripts/config --file out/.config -d LTO_CLANG_FULL -e LTO_CLANG_THIN -d DEBUG_INFO_BTF -d DEBUG_INFO_BTF_MODULES -e QCOM_SMEM -e QCOM_SMEM_STATE -d OPLUS_FEATURE_SENSOR -d OPLUS_FEATURE_SENSOR_DEVINFO
         make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 olddefconfig
+        sed -i '/oplus_sensor_devinfo/d' drivers/soc/oplus/sensor/Makefile
         make -j$(nproc) O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 Image
         cp out/arch/arm64/boot/Image ${GITHUB_WORKSPACE}/AnyKernel3/
         (cd ${GITHUB_WORKSPACE}/AnyKernel3 && zip -r9 ${GITHUB_WORKSPACE}/ksu-next.zip * -x .git README.md)
@@ -74,6 +76,7 @@ jobs:
         make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 gki_defconfig vendor/kalama_GKI.config vendor/oplus/kalama.config || make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 gki_defconfig vendor/kalama_GKI.config
         ./scripts/config --file out/.config -d LTO_CLANG_FULL -e LTO_CLANG_THIN -d DEBUG_INFO_BTF -d DEBUG_INFO_BTF_MODULES -e QCOM_SMEM -e QCOM_SMEM_STATE -d OPLUS_FEATURE_SENSOR -d OPLUS_FEATURE_SENSOR_DEVINFO
         make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 olddefconfig
+        sed -i '/oplus_sensor_devinfo/d' drivers/soc/oplus/sensor/Makefile
         make -j$(nproc) O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 Image
         cp out/arch/arm64/boot/Image ${GITHUB_WORKSPACE}/AnyKernel3/
         (cd ${GITHUB_WORKSPACE}/AnyKernel3 && zip -r9 ${GITHUB_WORKSPACE}/resukisu.zip * -x .git README.md)
