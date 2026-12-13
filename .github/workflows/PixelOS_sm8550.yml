@@ -1,12 +1,14 @@
 name: PixelOS_Kernel_CI
 
 on:
+  schedule:
+    - cron: '0 2 * * 1'
   workflow_dispatch:
 
 jobs:
   PixelOS_Kernel_CI:
     name: PixelOS Kernel CI
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     steps:
 
     - name: Checkout Repository
@@ -16,8 +18,14 @@ jobs:
 
     - name: Clone Kernel and Dependencies
       run: |
-        git clone https://github.com/OnePlus12R-development/android_kernel_oneplus_sm8550.git --depth=1 -b sixteen-qpr2 kernel/oneplus/sm8550
-        git clone https://github.com/OnePlus12R-development/android_kernel_oneplus_sm8550-modules.git --depth=1 -b sixteen-qpr2 kernel/oneplus/sm8550-modules
+        sudo apt-get update && sudo apt-get install -y bc bison build-essential curl flex libssl-dev lz4 python3 unzip zip zstd
+        mkdir -p toolchain/clang && curl -sL "https://googlesource.com" | tar -xz -C toolchain/clang
+        git clone https://github.com/OnePlus12R-development/android_kernel_oneplus_sm8550.git --depth=1 kernel/oneplus/sm8550
+        git clone https://github.com/OnePlus12R-development/android_kernel_oneplus_sm8550-modules.git --depth=1 kernel/oneplus/sm8550-modules
+        git clone https://github.com --depth=1 kernel/oneplus/sm8550-devicetrees
+        git clone https://github.com --depth=1 AnyKernel3
+        sed -i 's/do.devicecheck=1/do.devicecheck=0/g' AnyKernel3/anykernel.sh
+
     
     - name: Setup release name and notes
       run: |
@@ -33,43 +41,46 @@ jobs:
     - name: Build Kernel with ksu
       run: |
         cd kernel/oneplus/sm8550
-        build_sm8550 --clean --ksu
-        mv kernel.zip ${GITHUB_WORKSPACE}/ksu.zip
-        cd drivers/kernelsu
-        SU_HEAD=$(git rev-parse HEAD)
-        echo "KernelSU HEAD: tiann/KernelSU@${SU_HEAD}" >> "${GITHUB_WORKSPACE}/release_notes.txt"
-        cd -
-        git clean -fdx && find . -mindepth 1 -maxdepth 1 -type d -exec test -d "{}/.git" \; -print | xargs rm -rf && git reset --hard
-        cd ../../..
+        RAW="https://githubusercontent.com"
+        curl -LSs "${RAW}/tiann/KernelSU/main/kernel/setup.sh" | bash -
+        export PATH="${GITHUB_WORKSPACE}/toolchain/clang/bin:$PATH"
+        make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 gki_defconfig vendor/kalama_GKI.config
+        make -j$(nproc) O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 Image
+        cp out/arch/arm64/boot/Image ${GITHUB_WORKSPACE}/AnyKernel3/
+        (cd ${GITHUB_WORKSPACE}/AnyKernel3 && zip -r9 ${GITHUB_WORKSPACE}/ksu.zip * -x .git README.md)
 
     - name: Build Kernel with ksu-next
       run: |
         cd kernel/oneplus/sm8550
-        build_sm8550 --clean --ksu-next
-        mv kernel.zip ${GITHUB_WORKSPACE}/ksu-next.zip
-        cd drivers/kernelsu
-        SU_HEAD=$(git rev-parse HEAD)
-        echo "KernelSU-Next HEAD: KernelSU-Next/KernelSU-Next@${SU_HEAD}" >> "${GITHUB_WORKSPACE}/release_notes.txt"
-        cd -
-        git clean -fdx && find . -mindepth 1 -maxdepth 1 -type d -exec test -d "{}/.git" \; -print | xargs rm -rf && git reset --hard
-        cd ../../..
+        RAW="https://githubusercontent.com"
+        curl -LSs "${RAW}/KernelSU-Next/KernelSU-Next/next/kernel/setup.sh" | bash -s next
+        export PATH="${GITHUB_WORKSPACE}/toolchain/clang/bin:$PATH"
+        make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 gki_defconfig vendor/kalama_GKI.config
+        make -j$(nproc) O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 Image
+        cp out/arch/arm64/boot/Image ${GITHUB_WORKSPACE}/AnyKernel3/
+        (cd ${GITHUB_WORKSPACE}/AnyKernel3 && zip -r9 ${GITHUB_WORKSPACE}/ksu-next.zip * -x .git README.md)
 
     - name: Build Kernel with resukisu
       run: |
         cd kernel/oneplus/sm8550
-        build_sm8550 --clean --resukisu
-        mv kernel.zip ${GITHUB_WORKSPACE}/resukisu.zip
-        cd drivers/kernelsu
-        SU_HEAD=$(git rev-parse HEAD)
-        echo "ResuKiSu HEAD: ReSukiSU/ReSukiSU@${SU_HEAD}" >> "${GITHUB_WORKSPACE}/release_notes.txt"
-        cd -
-        git clean -fdx && find . -mindepth 1 -maxdepth 1 -type d -exec test -d "{}/.git" \; -print | xargs rm -rf && git reset --hard
-        cd ../../..
+        RAW="https://githubusercontent.com"
+        curl -LSs "${RAW}/ReSukiSU/ReSukiSU/main/kernel/setup.sh" | bash -
+        export PATH="${GITHUB_WORKSPACE}/toolchain/clang/bin:$PATH"
+        make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 gki_defconfig vendor/kalama_GKI.config
+        make -j$(nproc) O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 Image
+        cp out/arch/arm64/boot/Image ${GITHUB_WORKSPACE}/AnyKernel3/
+        (cd ${GITHUB_WORKSPACE}/AnyKernel3 && zip -r9 ${GITHUB_WORKSPACE}/resukisu.zip * -x .git README.md)
 
     - name: Create GitHub Release
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: |
         cd ${GITHUB_WORKSPACE}
         gh release create "$REL_NAME" \
           --title "$REL_NAME" \
           -F "${GITHUB_WORKSPACE}/release_notes.txt" \
           ksu.zip ksu-next.zip resukisu.zip
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@https://github.com"
+        git commit --allow-empty -m "chore: keep workflow alive"
+        git push
