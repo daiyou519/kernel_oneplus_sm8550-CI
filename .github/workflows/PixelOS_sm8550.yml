@@ -45,6 +45,7 @@ jobs:
         curl -LSs "${RAW}/tiann/KernelSU/main/kernel/setup.sh" | bash -
         export PATH="${GITHUB_WORKSPACE}/toolchain/clang/bin:$PATH"
         make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 gki_defconfig vendor/kalama_GKI.config
+        ./scripts/config --file out/.config -d LTO_CLANG_FULL -e LTO_CLANG_THIN
         make -j$(nproc) O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 Image
         cp out/arch/arm64/boot/Image ${GITHUB_WORKSPACE}/AnyKernel3/
         (cd ${GITHUB_WORKSPACE}/AnyKernel3 && zip -r9 ${GITHUB_WORKSPACE}/ksu.zip * -x .git README.md)
@@ -56,6 +57,7 @@ jobs:
         curl -LSs "${RAW}/KernelSU-Next/KernelSU-Next/next/kernel/setup.sh" | bash -s next
         export PATH="${GITHUB_WORKSPACE}/toolchain/clang/bin:$PATH"
         make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 gki_defconfig vendor/kalama_GKI.config
+        ./scripts/config --file out/.config -d LTO_CLANG_FULL -e LTO_CLANG_THIN
         make -j$(nproc) O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 Image
         cp out/arch/arm64/boot/Image ${GITHUB_WORKSPACE}/AnyKernel3/
         (cd ${GITHUB_WORKSPACE}/AnyKernel3 && zip -r9 ${GITHUB_WORKSPACE}/ksu-next.zip * -x .git README.md)
@@ -67,6 +69,7 @@ jobs:
         curl -LSs "${RAW}/ReSukiSU/ReSukiSU/main/kernel/setup.sh" | bash -
         export PATH="${GITHUB_WORKSPACE}/toolchain/clang/bin:$PATH"
         make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 gki_defconfig vendor/kalama_GKI.config
+        ./scripts/config --file out/.config -d LTO_CLANG_FULL -e LTO_CLANG_THIN
         make -j$(nproc) O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 Image
         cp out/arch/arm64/boot/Image ${GITHUB_WORKSPACE}/AnyKernel3/
         (cd ${GITHUB_WORKSPACE}/AnyKernel3 && zip -r9 ${GITHUB_WORKSPACE}/resukisu.zip * -x .git README.md)
