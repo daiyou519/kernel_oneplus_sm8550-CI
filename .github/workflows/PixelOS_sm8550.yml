@@ -23,7 +23,7 @@ jobs:
         git clone https://github.com/OnePlus12R-development/android_kernel_oneplus_sm8550.git --depth=1 kernel/oneplus/sm8550
         git clone https://github.com/OnePlus12R-development/android_kernel_oneplus_sm8550-modules.git --depth=1 kernel/oneplus/sm8550-modules
         git clone https://github.com/OnePlus12R-development/android_kernel_oneplus_sm8550.git --depth=1 kernel/oneplus/sm8550-devicetrees
-        git clone https://github.com/inferno0230/AnyKernel3.git --depth=1 AnyKernel3
+        git clone https://github.com/osm0sis/AnyKernel3.git --depth=1 AnyKernel3
         sed -i 's/do.devicecheck=1/do.devicecheck=0/g' AnyKernel3/anykernel.sh
 
     
