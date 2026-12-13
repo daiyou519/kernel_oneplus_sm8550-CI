@@ -46,7 +46,7 @@ jobs:
         curl -LSs "${RAW}/tiann/KernelSU/main/kernel/setup.sh" | bash -
         export PATH="${GITHUB_WORKSPACE}/toolchain/clang/bin:$PATH"
         make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 gki_defconfig vendor/kalama_GKI.config vendor/oplus/kalama.config || make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 gki_defconfig vendor/kalama_GKI.config
-        ./scripts/config --file out/.config -d LTO_CLANG_FULL -e LTO_CLANG_THIN -d DEBUG_INFO_BTF -d DEBUG_INFO_BTF_MODULES -e QCOM_SMEM -e QCOM_SMEM_STATE -e OPLUS_FEATURE_SENSOR
+        ./scripts/config --file out/.config -d LTO_CLANG_FULL -e LTO_CLANG_THIN -d DEBUG_INFO_BTF -d DEBUG_INFO_BTF_MODULES -e QCOM_SMEM -e QCOM_SMEM_STATE -d OPLUS_FEATURE_SENSOR -d OPLUS_FEATURE_SENSOR_DEVINFO
         make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 olddefconfig
          make -j$(nproc) O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 Image
         cp out/arch/arm64/boot/Image ${GITHUB_WORKSPACE}/AnyKernel3/
@@ -59,7 +59,7 @@ jobs:
         curl -LSs "${RAW}/KernelSU-Next/KernelSU-Next/next/kernel/setup.sh" | bash -s next
         export PATH="${GITHUB_WORKSPACE}/toolchain/clang/bin:$PATH"
         make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 gki_defconfig vendor/kalama_GKI.config vendor/oplus/kalama.config || make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 gki_defconfig vendor/kalama_GKI.config
-        ./scripts/config --file out/.config -d LTO_CLANG_FULL -e LTO_CLANG_THIN -d DEBUG_INFO_BTF -d DEBUG_INFO_BTF_MODULES -e QCOM_SMEM -e QCOM_SMEM_STATE -e OPLUS_FEATURE_SENSOR
+        ./scripts/config --file out/.config -d LTO_CLANG_FULL -e LTO_CLANG_THIN -d DEBUG_INFO_BTF -d DEBUG_INFO_BTF_MODULES -e QCOM_SMEM -e QCOM_SMEM_STATE -d OPLUS_FEATURE_SENSOR -d OPLUS_FEATURE_SENSOR_DEVINFO
         make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 olddefconfig
         make -j$(nproc) O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 Image
         cp out/arch/arm64/boot/Image ${GITHUB_WORKSPACE}/AnyKernel3/
@@ -72,7 +72,7 @@ jobs:
         curl -LSs "${RAW}/ReSukiSU/ReSukiSU/main/kernel/setup.sh" | bash -
         export PATH="${GITHUB_WORKSPACE}/toolchain/clang/bin:$PATH"
         make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 gki_defconfig vendor/kalama_GKI.config vendor/oplus/kalama.config || make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 gki_defconfig vendor/kalama_GKI.config
-        ./scripts/config --file out/.config -d LTO_CLANG_FULL -e LTO_CLANG_THIN -d DEBUG_INFO_BTF -d DEBUG_INFO_BTF_MODULES -e QCOM_SMEM -e QCOM_SMEM_STATE -e OPLUS_FEATURE_SENSOR
+        ./scripts/config --file out/.config -d LTO_CLANG_FULL -e LTO_CLANG_THIN -d DEBUG_INFO_BTF -d DEBUG_INFO_BTF_MODULES -e QCOM_SMEM -e QCOM_SMEM_STATE -d OPLUS_FEATURE_SENSOR -d OPLUS_FEATURE_SENSOR_DEVINFO
         make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 olddefconfig
         make -j$(nproc) O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 Image
         cp out/arch/arm64/boot/Image ${GITHUB_WORKSPACE}/AnyKernel3/
